@@ -1,0 +1,18 @@
+# Data files (too big for GitHub; rebuild with scripts)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Database files
+*.db
+*.sqlite
+
+# Python and Jupyter clutter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# OS clutter
+.DS_Store
+Thumbs.db
