@@ -1,0 +1,35 @@
+team_abbrev,arena_name,city,latitude,longitude,first_season,last_season
+ATL,State Farm Arena,Atlanta,33.757,-84.396,2018-19,2024-25
+BOS,TD Garden,Boston,42.366,-71.062,2018-19,2024-25
+BKN,Barclays Center,Brooklyn,40.683,-73.975,2018-19,2024-25
+CHA,Spectrum Center,Charlotte,35.225,-80.839,2018-19,2024-25
+CHI,United Center,Chicago,41.881,-87.674,2018-19,2024-25
+CLE,Rocket Mortgage FieldHouse,Cleveland,41.497,-81.688,2018-19,2024-25
+DAL,American Airlines Center,Dallas,32.790,-96.810,2018-19,2024-25
+DEN,Ball Arena,Denver,39.749,-105.008,2018-19,2024-25
+DET,Little Caesars Arena,Detroit,42.341,-83.055,2018-19,2024-25
+GSW,Oracle Arena,Oakland,37.750,-122.203,2018-19,2018-19
+GSW,Chase Center,San Francisco,37.768,-122.388,2019-20,2024-25
+HOU,Toyota Center,Houston,29.751,-95.362,2018-19,2024-25
+IND,Gainbridge Fieldhouse,Indianapolis,39.764,-86.155,2018-19,2024-25
+LAC,Crypto.com Arena,Los Angeles,34.043,-118.267,2018-19,2023-24
+LAC,Intuit Dome,Inglewood,33.945,-118.341,2024-25,2024-25
+LAL,Crypto.com Arena,Los Angeles,34.043,-118.267,2018-19,2024-25
+MEM,FedExForum,Memphis,35.138,-90.051,2018-19,2024-25
+MIA,Kaseya Center,Miami,25.781,-80.188,2018-19,2024-25
+MIL,Fiserv Forum,Milwaukee,43.045,-87.917,2018-19,2024-25
+MIN,Target Center,Minneapolis,44.979,-93.276,2018-19,2024-25
+NOP,Smoothie King Center,New Orleans,29.949,-90.082,2018-19,2024-25
+NYK,Madison Square Garden,New York,40.751,-73.993,2018-19,2024-25
+OKC,Paycom Center,Oklahoma City,35.463,-97.515,2018-19,2024-25
+ORL,Kia Center,Orlando,28.539,-81.384,2018-19,2024-25
+PHI,Wells Fargo Center,Philadelphia,39.901,-75.172,2018-19,2024-25
+PHX,Footprint Center,Phoenix,33.446,-112.071,2018-19,2024-25
+POR,Moda Center,Portland,45.532,-122.667,2018-19,2024-25
+SAC,Golden 1 Center,Sacramento,38.580,-121.500,2018-19,2024-25
+SAS,Frost Bank Center,San Antonio,29.427,-98.438,2018-19,2024-25
+TOR,Scotiabank Arena,Toronto,43.643,-79.379,2018-19,2019-20
+TOR,Amalie Arena,Tampa,27.943,-82.452,2020-21,2020-21
+TOR,Scotiabank Arena,Toronto,43.643,-79.379,2021-22,2024-25
+UTA,Delta Center,Salt Lake City,40.768,-111.901,2018-19,2024-25
+WAS,Capital One Arena,Washington,38.898,-77.021,2018-19,2024-25
