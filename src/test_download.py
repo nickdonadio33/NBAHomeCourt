@@ -1,25 +1,31 @@
+
 from nba_api.stats.endpoints import leaguegamefinder
 
-# get games from the 2023-24 NBA regular season
+headers = {
+    "Host": "stats.nba.com",
+    "Connection": "keep-alive",
+    "Accept": "application/json, text/plain, */*",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+    "Referer": "https://www.nba.com/",
+    "Origin": "https://www.nba.com",
+}
+
+print("Connecting to NBA Stats...")
+
 finder = leaguegamefinder.LeagueGameFinder(
     season_nullable="2023-24",
     season_type_nullable="Regular Season",
-    league_id_nullable="00",   # "00" means NBA (not WNBA or G League)
+    league_id_nullable="00",
+    headers=headers,
+    timeout=120,
 )
-
-# Turn the result into a table
 games = finder.get_data_frames()[0]
 
-# table size 
-print(games.shape)
+print("Download successful!")
+print("Table size:", games.shape)
+print(games.head())
 
-# first 10 rows of the table
-print(games[["GAME_DATE", "TEAM_ABBREVIATION", "MATCHUP", "WL", "PTS"]].head(10))
-
-# Keep only the rows where the team was at home ("vs." in the matchup)
-home = games[games["MATCHUP"].str.contains("vs.")]
+home = games[games["MATCHUP"].str.contains("vs.", regex=False)]
 
 print("Home games:", len(home))
-
-# Win percentage for home games
-print("Home win %:", (home["WL"] == "W").mean())
+print("Home win percentage:", round((home["WL"] == "W").mean() * 100, 2), "%")
