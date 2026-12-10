@@ -1,0 +1,7 @@
+nba_api
+pandas
+numpy
+matplotlib
+scipy
+statsmodels
+scikit-learn

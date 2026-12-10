@@ -1,0 +1,4 @@
+test,chi2,dof,p_value
+rest days (home teams),12.09,3,0.007086835997979763
+rest days (away teams),25.87,3,1.0146118192613808e-05
+travel distance (away teams),3.9,3,0.2724793218651869

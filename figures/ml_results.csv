@@ -1,0 +1,8 @@
+model,features,accuracy,roc_auc,log_loss
+Baseline: always pick home,a_is_home only,0.5425,0.5422,0.6898
+Logistic regression,with home,0.6555,0.7302,0.6059
+Logistic regression,without home,0.6573,0.7268,0.6081
+Decision tree,with home,0.6592,0.7135,0.6249
+Decision tree,without home,0.6517,0.7078,0.6288
+Random forest,with home,0.6648,0.7193,0.6186
+Random forest,without home,0.6545,0.7189,0.6177
