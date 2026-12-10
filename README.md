@@ -20,12 +20,25 @@ accounted for?
 Run these from the top folder of the repo, in order:
 
 ```
-pip install nba_api pandas numpy
+pip install -r requirements.txt
 python src/download_games.py     # 1. download game logs from NBA.com into data/raw/
 python src/build_database.py     # 2. build data/nba.db (teams, arenas, games, box scores)
 python src/build_features.py     # 3. add pregame features (rest, back-to-backs, travel, form)
 python sql/test_database.py      # 4. check the database
 python src/run_queries.py        # 5. run sql/queries.sql, save results to results/sql/
+```
+
+Then the analysis (each script reads `data/nba.db` and saves its tables and
+charts to `figures/`):
+
+```
+python src/home_win_by_season.py       # chart 1: home win % by season, z-tests
+python src/home_advantage_by_team.py   # chart 2: home advantage by team, bootstrap CIs
+python src/box_score_comparison.py     # chart 3: home vs away box scores, paired t-tests
+python src/regular_vs_playoffs.py      # chart 4: regular season vs playoffs
+python src/rest_and_travel.py          # chart 5: win % by rest and travel
+python src/logistic_regression.py      # home advantage after controlling for strength, rest, travel
+python src/ml_models.py                # chart 6: ML models, ROC curves, feature importance
 ```
 
 Neutral-site games (2020 Orlando bubble, international games, NBA Cup games in

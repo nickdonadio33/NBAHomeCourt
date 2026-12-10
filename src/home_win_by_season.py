@@ -1,54 +1,67 @@
 import os
-import time
 import pandas as pd
 import matplotlib.pyplot as plt
-from nba_api.stats.endpoints import leaguegamefinder
 from statsmodels.stats.proportion import proportions_ztest
+from nba_db import query, HOME_COLOR, TEXT_COLOR, style_axes
 
-# The 7 seasons from proposal
-seasons = ["2018-19", "2019-20", "2020-21", "2021-22",
-           "2022-23", "2023-24", "2024-25"]
+# Home wins per regular season, from the database
+# Neutral-site games (2020 bubble, international games, NBA Cup in Las Vegas)are left out because neither team was home
+
+games = query("""
+    SELECT season,
+           COUNT(*)                         AS home_games,
+           SUM(home_score > away_score)     AS home_wins,
+           AVG(home_score - away_score)     AS avg_home_margin
+    FROM games
+    WHERE season_type = 'Regular Season' AND neutral_site = 0
+    GROUP BY season
+    ORDER BY season
+""")
 
 rows = []
-for season in seasons:
-    print("Downloading", season, "...")
-    games = leaguegamefinder.LeagueGameFinder(
-        season_nullable=season,
-        season_type_nullable="Regular Season",
-        league_id_nullable="00",
-    ).get_data_frames()[0]
-
-    # Keep only the home-team rows
-    home = games[games["MATCHUP"].str.contains("vs.", regex=False)]
-    wins = (home["WL"] == "W").sum()
-    n = len(home)
-
+for r in games.itertuples():
     # One-proportion z-test to see if the home win % is significantly greater than 50%
-    z, p = proportions_ztest(wins, n, value=0.5, alternative="larger")
-
-    rows.append({"season": season, "home_games": n, "home_wins": wins,
-                 "home_win_pct": round(wins / n, 3),
+    z, p = proportions_ztest(r.home_wins, r.home_games, value=0.5, alternative="larger")
+    rows.append({"season": r.season, "home_games": r.home_games, "home_wins": r.home_wins,
+                 "home_win_pct": round(r.home_wins / r.home_games, 3),
+                 "avg_home_margin": round(r.avg_home_margin, 2),
                  "z": round(z, 2), "p_value": p})
 
-    time.sleep(1)  # pause so NBA.com doesn't block for asking too fast
+# All seasons together
+total_wins, total_games = games["home_wins"].sum(), games["home_games"].sum()
+z, p = proportions_ztest(total_wins, total_games, value=0.5, alternative="larger")
+rows.append({"season": "All", "home_games": total_games, "home_wins": total_wins,
+             "home_win_pct": round(total_wins / total_games, 3),
+             "avg_home_margin": round((games["avg_home_margin"] * games["home_games"]).sum() / total_games, 2),
+             "z": round(z, 2), "p_value": p})
 
 results = pd.DataFrame(rows)
-print(results)
+print(results.to_string(index=False))
 
-# Save the results table and the chart into a "figures" folder
+# Save the results table and the chart into figures folder
 os.makedirs("figures", exist_ok=True)
 results.to_csv("figures/home_win_by_season.csv", index=False)
 
+seasons = results[results["season"] != "All"]
 fig, ax = plt.subplots(figsize=(8, 4.5))
-ax.plot(results["season"], results["home_win_pct"] * 100,
-        marker="o", linewidth=2, color="#2a6fdb")
+ax.plot(seasons["season"], seasons["home_win_pct"] * 100,
+        marker="o", markersize=7, linewidth=2, color=HOME_COLOR)
 ax.axhline(50, color="gray", linestyle="--", linewidth=1)
 ax.text(len(seasons) - 1, 50.3, "50% (no advantage)",
-        ha="right", color="gray", fontsize=9)
-ax.set_title("NBA home win % by season (regular season)")
+        ha="right", color=TEXT_COLOR, fontsize=9)
+
+# Label the empty arenas season
+covid = seasons.index[seasons["season"] == "2020-21"]
+if len(covid) == 1:
+    i = list(seasons.index).index(covid[0])
+    ax.annotate("mostly empty arenas", (i, seasons.loc[covid[0], "home_win_pct"] * 100),
+                xytext=(0, -22), textcoords="offset points", ha="center",
+                fontsize=9, color=TEXT_COLOR)
+
+ax.set_ylim(48, 62)
+ax.set_title("NBA home win % by season (regular season, neutral-site games excluded)")
 ax.set_ylabel("Home win %")
-ax.grid(axis="y", alpha=0.3)
-ax.spines[["top", "right"]].set_visible(False)
+style_axes(ax)
 plt.tight_layout()
 plt.savefig("figures/home_win_pct_by_season.png", dpi=150)
 print("Saved chart to figures/home_win_pct_by_season.png")

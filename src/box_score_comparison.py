@@ -1,33 +1,37 @@
 import os
-import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 from scipy import stats
+from nba_db import query, HOME_COLOR, AWAY_COLOR, style_axes
 
-RAW_FILE = "data/raw/team_games_regular.csv"
-if not os.path.exists(RAW_FILE):
-    sys.exit("Run src/home_advantage_by_team.py first to download the data.")
+# One row per regular season game with the home and away team's box score side by side.
+# Neutral-site games are left out because neither team was home
 
-games = pd.read_csv(RAW_FILE)
-
-# Remove the Orlando bubble games
-games["GAME_DATE"] = pd.to_datetime(games["GAME_DATE"])
-bubble = (games["SEASON"] == "2019-20") & (games["GAME_DATE"] >= "2020-07-30")
-games = games[~bubble]
-
-# Put the home team and away team of each game side by side in one row
-home = games[games["MATCHUP"].str.contains("vs.", regex=False)]
-away = games[games["MATCHUP"].str.contains("@", regex=False)]
-paired = home.merge(away, on="GAME_ID", suffixes=("_home", "_away"))
+paired = query("""
+    SELECT h.field_goals_made * 1.0 / h.field_goals_attempted        AS FG_PCT_home,
+           a.field_goals_made * 1.0 / a.field_goals_attempted        AS FG_PCT_away,
+           h.three_pointers_made * 1.0 / h.three_pointers_attempted  AS FG3_PCT_home,
+           a.three_pointers_made * 1.0 / a.three_pointers_attempted  AS FG3_PCT_away,
+           h.free_throws_attempted AS FTA_home, a.free_throws_attempted AS FTA_away,
+           h.rebounds              AS REB_home, a.rebounds              AS REB_away,
+           h.turnovers             AS TOV_home, a.turnovers             AS TOV_away,
+           h.personal_fouls        AS PF_home,  a.personal_fouls        AS PF_away
+    FROM games g
+    JOIN team_game_stats h ON h.game_id = g.game_id AND h.is_home = 1
+    JOIN team_game_stats a ON a.game_id = g.game_id AND a.is_home = 0
+    WHERE g.season_type = 'Regular Season' AND g.neutral_site = 0
+""")
 print("Games paired:", len(paired))
 
 # Compare the home and away averages for a few box score stats, using paired t-tests
+
 STATS = {
     "FG_PCT":  ("Field goal %", 100),
     "FG3_PCT": ("3-point %", 100),
     "FTA":     ("Free throw attempts", 1),
     "REB":     ("Rebounds", 1),
     "TOV":     ("Turnovers", 1),
+    "PF":      ("Fouls committed", 1),
 }
 
 rows = []
@@ -48,19 +52,25 @@ print(results.to_string(index=False))
 os.makedirs("figures", exist_ok=True)
 results.to_csv("figures/box_score_home_vs_away.csv", index=False)
 
-# One small chart per stat, because they're on different scales
-fig, axes = plt.subplots(1, len(rows), figsize=(13, 3.6))
+# One chart per stat because they're on different scales
+
+fig, axes = plt.subplots(1, len(rows), figsize=(15, 3.6))
 for ax, row in zip(axes, rows):
     vals = [row["home_avg"], row["away_avg"]]
     bars = ax.bar(["Home", "Away"], vals, width=0.6,
-                  color=["#2a6fdb", "#9aa5b1"])
+                  color=[HOME_COLOR, AWAY_COLOR])
     ax.bar_label(bars, fmt="%.1f", padding=2, fontsize=9)
-    ax.set_title(row["stat"], fontsize=10)
+    stars = "*" if row["p_value"] < 0.05 else "n.s."
+    ax.set_title(f"{row['stat']} ({stars})", fontsize=10)
     ax.set_ylim(0, max(vals) * 1.15)
     ax.set_yticks([])
-    ax.spines[["top", "right", "left"]].set_visible(False)
+    style_axes(ax)
+    ax.spines["left"].set_visible(False)
+    ax.grid(False)
 
-fig.suptitle("Home vs away averages per game, 2018-19 to 2024-25 (regular season)")
+fig.suptitle("Home vs away averages per game, 2018-19 to 2024-25 (regular season)\n"
+             "* = significant difference in a paired t-test (p < 0.05), n.s. = not significant",
+             fontsize=10)
 plt.tight_layout()
 plt.savefig("figures/box_score_home_vs_away.png", dpi=150)
 print("Saved chart to figures/box_score_home_vs_away.png")
