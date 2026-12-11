@@ -8,12 +8,11 @@ and what drives that advantage once team strength, rest, and travel are
 accounted for?
 
 ## Folders
-- `data/raw` – untouched data pulled from nba_api and Basketball-Reference (not committed)
+- `data/raw` – untouched data pulled from nba_api (not committed)
 - `data/processed` – cleaned data (not committed; rebuilt by scripts)
 - `sql` – SQLite schema and queries
 - `src` – Python scripts (data pull, cleaning, features, analysis)
 - `notebooks` – exploration and charts (one notebook per person to avoid merge conflicts)
-- `meeting_notes` – weekly notes and task assignments
 - `results/sql` – output of the SQL queries
 
 ## How to rebuild everything
